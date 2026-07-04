@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure AI Vault</title>
+    <style>
+        body {
+            background-color: #0d1117;
+            color: #c9d1d9;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .chat-container {
+            width: 100%;
+            max-width: 600px;
+            background-color: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+        .header {
+            text-align: center;
+            border-bottom: 1px solid #30363d;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            color: #58a6ff;
+        }
+        #chat-box {
+            height: 300px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            padding: 10px;
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 4px;
+        }
+        .message { margin-bottom: 15px; }
+        .user { color: #8b949e; }
+        .ai { color: #3fb950; font-weight: bold; }
+        .input-area { display: flex; gap: 10px; }
+        input[type="text"] {
+            flex-grow: 1;
+            padding: 10px;
+            background-color: #0d1117;
+            border: 1px solid #30363d;
+            color: #c9d1d9;
+            font-family: inherit;
+            border-radius: 4px;
+        }
+        button {
+            padding: 10px 20px;
+            background-color: #238636;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+        }
+        button:hover { background-color: #2ea043; }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="header">
+        <h2>🔒 Secure Vault AI</h2>
+        <p style="font-size: 12px; color: #8b949e;">Cleared Personnel Only</p>
+    </div>
+    
+    <div id="chat-box">
+        <div class="message ai">[SYSTEM] RAG Database Connected. Awaiting query...</div>
+    </div>
+    
+    <div class="input-area">
+        <input type="text" id="user-input" placeholder="Enter security query..." onkeypress="handleEnter(event)">
+        <button onclick="sendMessage()">Transmit</button>
+    </div>
+</div>
+
+<script>
+    async function sendMessage() {
+        const inputField = document.getElementById("user-input");
+        const chatBox = document.getElementById("chat-box");
+        const question = inputField.value.trim();
+        
+        if (question === "") return;
+
+        // 1. Display User Question
+        chatBox.innerHTML += `<div class="message user"><strong>You:</strong> ${question}</div>`;
+        inputField.value = "";
+        
+        // Scroll to bottom
+        chatBox.scrollTop = chatBox.scrollHeight;
+
+        // 2. Send Data to Python Server (API Call)
+        try {
+            chatBox.innerHTML += `<div class="message ai" id="loading">Encrypting request...</div>`;
+            
+            const response = await fetch('/ask', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ question: question })
+            });
+            
+            const data = await response.json();
+            
+            // Remove loading message
+            document.getElementById("loading").remove();
+            
+            // 3. Display AI Answer
+            if (data.answer) {
+                chatBox.innerHTML += `<div class="message ai"><strong>AI:</strong> ${data.answer}</div>`;
+            } else {
+                chatBox.innerHTML += `<div class="message ai" style="color: #f85149;"><strong>Error:</strong> ${data.error}</div>`;
+            }
+        } catch (error) {
+            document.getElementById("loading").remove();
+            chatBox.innerHTML += `<div class="message ai" style="color: #f85149;"><strong>System Failure:</strong> Could not reach server.</div>`;
+        }
+        
+        chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function handleEnter(event) {
+        if (event.key === "Enter") {
+            sendMessage();
+        }
+    }
+</script>
+
+</body>
+</html>

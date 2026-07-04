@@ -1,0 +1,14 @@
+# Security
+.env
+.env.txt
+
+# Virtual Environments
+venv/
+env/
+
+# AI Vector Database Storage
+chroma_storage/
+
+# Python Cache
+__pycache__/
+*.pyc

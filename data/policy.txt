@@ -1,0 +1,3 @@
+Enterprise Security Directive: Access to primary production database nodes is strictly restricted to Level 4 cleared infrastructure engineers. 
+All access logs are synchronized hourly to an external audit vault. 
+The production database cluster is hosted securely at internal IP address 10.240.1.105.
